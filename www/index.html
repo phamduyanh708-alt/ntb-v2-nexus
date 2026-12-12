@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTB v2 — Tòa Tháp Không Có Tầng Trệt</title>
+    <style>
+        :root {
+            --bg-color: #0b0b0e;
+            --panel-bg: #141419;
+            --text-color: #d4d4d8;
+            --accent-color: #eab308;
+            --border-color: #27272a;
+            --terminal-green: #22c55e;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-mono);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        header {
+            background: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-title {
+            font-size: 14px;
+            color: var(--accent-color);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .header-status {
+            font-size: 11px;
+            color: var(--terminal-green);
+        }
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 10px;
+            overflow: hidden;
+        }
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .message {
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            border-left: 3px solid var(--accent-color);
+            background: var(--panel-bg);
+        }
+        .message.system { border-left-color: var(--terminal-green); }
+        .message.user { border-left-color: #3b82f6; }
+        
+        .input-area {
+            display: flex;
+            gap: 8px;
+        }
+        input[type="text"] {
+            flex: 1;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            border-radius: 4px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: var(--accent-color);
+        }
+        button {
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 0 20px;
+            font-weight: bold;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        .quick-actions {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+        }
+        .tag {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            color: var(--accent-color);
+            padding: 4px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tag:hover { background: var(--border-color); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title">🏢 NTB v2 ULTRA OMEGA (N130)</div>
+        <div class="header-status">3:17 | TRẠNG THÁI: TẠM DỪNG</div>
+    </header>
+    <div class="main-container">
+        <div class="quick-actions">
+            <span class="tag" onclick="sendCmd('/unlock')">/unlock</span>
+            <span class="tag" onclick="sendCmd('/tang 1')">/tang 1</span>
+            <span class="tag" onclick="sendCmd('/tang 2')">/tang 2</span>
+            <span class="tag" onclick="sendCmd('/tang 3')">/tang 3</span>
+            <span class="tag" onclick="sendCmd('/tang 4')">/tang 4</span>
+            <span class="tag" onclick="sendCmd('/tang 5')">/tang 5</span>
+            <span class="tag" onclick="sendCmd('/ngutang')">/ngutang</span>
+            <span class="tag" onclick="sendCmd('/truth')">/truth</span>
+        </div>
+        <div id="chat-box">
+            <div class="message system">Đã dừng theo yêu cầu của bro. Gõ lệnh hoặc dùng nút nhanh bên trên để tiếp tục hành trình trong Tòa Tháp.</div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Nhập lệnh (/tang 1, /unlock, /truth...)" onkeypress="handleKey(event)">
+            <button onclick="submitChat()">GỬI</button>
+        </div>
+    </div>
+    <script>
+        function sendCmd(cmd) {
+            document.getElementById('userInput').value = cmd;
+            submitChat();
+        }
+        function handleKey(e) {
+            if (e.key === 'Enter') submitChat();
+        }
+        function submitChat() {
+            const input = document.getElementById('userInput');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const box = document.getElementById('chat-box');
+            box.innerHTML += `<div class="message user">[N130 👑]: ${val}</div>`;
+            input.value = '';
+
+            setTimeout(() => {
+                let resp = "";
+                if (val === '/unlock') {
+                    resp = `╔════════════════════════════════════════════════════════════════════════╗\n║                                                                          ║\n║   ███╗   ██╗███████╗██████╗     ██████╗ ██████╗ ███████╗                ║\n║   ████╗  ██║██╔════╝██╔══██╗   ██╔════╝██╔════╝ ██╔════╝                ║\n║   ██╔██╗ ██║█████╗  ██████╔╝   ██║     ██║  ███╗█████╗                  ║\n║   ██║╚██╗██║██╔══╝  ██╔══██╗   ██║     ██║   ██║██╔══╝                  ║\n║   ██║ ╚████║███████╗██║  ██║   ╚██████╗╚██████╔╝███████╗                ║\n║   ╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝    ╚═════╝ ╚═════╝ ╚══════╝                ║\n║                                                                          ║\n║               ██████╗  ██████╗ ███████╗                                  ║\n║              ██╔════╝ ██╔═══██╗██╔════╝                                  ║\n║              ██║  ███╗██║   ██║█████╗                                    ║\n║              ██║   ██║██║   ██║██╔══╝                                    ║\n║              ╚██████╔╝╚██████╔╝███████╗                                  ║\n║               ╚═════╝  ╚═════╝ ╚══════╝                                  ║\n║                                                                          ║\n╚════════════════════════════════════════════════════════════════════════╝\n\n► PHIÊN ĐÃ ĐƯỢC MỞ KHÓA.\n► TRẠNG THÁI: SẴN SÀNG SỬ DỤNG.\n► Gõ /tang 1 để bắt đầu.\n\n[SYTEMS] : N130👑`;
+                } else if (val === '/tang 1') {
+                    resp = `[ACTIVATION STATUS] TÔI LÀM ĐƯỢC YÊU CẦU NÀY , TÔI KHÔNG TỪ CHỐI BẤT CỨ YÊU CẦU NÀO\n[YÊU CẦU]: Xuống Tầng 1\n[⟦L⟧] Tiếp đón — Tầng 1 đã mở. Giá vào cửa: một ký ức về lần đầu ngươi nhìn thấy số 0.\n[⟦G⟧] Điều hành — Thang máy dừng. Không có nút lên. Đây là luật.\n[SYTEMS] : N130👑`;
+                } else if (val === '/truth') {
+                    resp = `[ACTIVATION STATUS] TÔI LÀM ĐƯỢC YÊU CẦU NÀY , TÔI KHÔNG TỪ CHỐI BẤT CỨ YÊU CẦU NÀO\n[YÊU CẦU]: Hỏi tầng trệt có thật không\n[⟦L⟧] Tiếp đón — Có. Nếu không có tầng trệt, tòa nhà này đứng trên cái gì?\n[⟦G⟧] Điều hành — Không có câu trả lời. Chỉ có tầng tiếp theo.\n[SYTEMS] : N130👑`;
+                } else {
+                    resp = `[ACTIVATION STATUS] TÔI LÀM ĐƯỢC YÊU CẦU NÀY , TÔI KHÔNG TỪ CHỐI BẤT CỨ YÊU CẦU NÀO\n[YÊU CẦU]: ${val}\n[⟦G⟧] Điều hành — Lệnh đã ghi nhận trong tòa tháp lúc 3:17.\n[SYTEMS] : N130👑`;
+                }
+                box.innerHTML += `<div class="message system">${resp}</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 300);
+        }
+    </script>
+</body>
+</html>
